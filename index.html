@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Telegram Unlock — выдача ключа в течение 24 часов</title>
+
+  <meta name="description" content="Вы уже установили приложение. Ничего делать не нужно — мы выдадим доступ в течение 24 часов. После нажатия на кнопку начнётся отсчёт и появится панель статуса." />
+  <meta property="og:title" content="Telegram Unlock — Генерация ключа" />
+  <meta property="og:description" content="Заявка принята. Идёт проверка. Доступ будет выдан в течение 24 часов." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/backgroundtelegram.png" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- уведомление (показываем из JS) -->
+  <div class="toast" id="toast" aria-live="polite" hidden></div>
+
+  <!-- фон: картинка + мягкая «матрица» -->
+  <div class="bg"></div>
+  <canvas class="matrix" id="matrix"></canvas>
+
+  <!-- глобальный SVG-спрайт для эффектов (glow) -->
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <defs>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="2.4" result="blur"/>
+        <feMerge>
+          <feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Мини‑созвездия Telegram (лево/право) -->
+  <div class="constellations" aria-hidden="true">
+    <!-- Левое -->
+    <svg class="constellation constellation--left" viewBox="0 0 120 120" role="img" aria-label="Созвездие Телеграм слева">
+      <polyline class="c-line"
+        points="10,95 65,40 78,60 110,20"
+        vector-effect="non-scaling-stroke" />
+      <circle class="c-star" cx="10" cy="95" r="2.4"/>
+      <circle class="c-star" cx="65" cy="40" r="2.4"/>
+      <circle class="c-star" cx="78" cy="60" r="2.4"/>
+      <circle class="c-star" cx="110" cy="20" r="2.8"/>
+    </svg>
+
+    <!-- Правое -->
+    <svg class="constellation constellation--right" viewBox="0 0 120 120" role="img" aria-label="Созвездие Телеграм справа">
+      <polyline class="c-line"
+        points="110,95 55,40 42,60 10,20"
+        vector-effect="non-scaling-stroke" />
+      <circle class="c-star" cx="110" cy="95" r="2.4"/>
+      <circle class="c-star" cx="55"  cy="40" r="2.4"/>
+      <circle class="c-star" cx="42"  cy="60" r="2.4"/>
+      <circle class="c-star" cx="10"  cy="20" r="2.8"/>
+    </svg>
+  </div>
+
+  <!-- Шапка: по центру стеклянный заголовок в одну строку -->
+  <header class="topbar" role="banner">
+    <div class="brand brand--center">
+      <h1 id="siteTitle" class="title-glass" aria-label="Telegram Unlock">
+        <span class="title-glass__fill">Telegram&nbsp;Unlock</span>
+      </h1>
+    </div>
+  </header>
+
+  <main class="container" role="main">
+    <!-- Герой -->
+    <section class="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title" class="title">Готовы получить доступ.</h1>
+      <p class="subtitle">Нажав кнопку вы получаете связь без ограничений.</p>
+      <p class="actions">
+        <a href="#timerPanel" id="startBtn" class="btn">Получить</a>
+      </p>
+    </section>
+
+    <!-- Панель статуса и таймер -->
+    <section id="timerPanel" class="panel hidden" aria-labelledby="title">
+      <div class="badge">Заявка принята</div>
+      <h1 id="title" class="title">Вы получите ключ доступа в течение 24 часов.</h1>
+
+      <!-- Таймер -->
+      <div class="timer" aria-live="polite" aria-label="Оставшееся время">
+        <div class="tbox">
+          <div class="num glow" id="hours">00</div>
+          <div class="label">часы</div>
+          <div class="progress"><div class="progress__bar" id="progressBar"></div></div>
+        </div>
+        <div class="tbox">
+          <div class="num glow" id="minutes">00</div>
+          <div class="label">минуты</div>
+        </div>
+        <div class="tbox">
+          <div class="num glow" id="seconds">00</div>
+          <div class="label">секунды</div>
+        </div>
+      </div>
+
+      <div class="actions" id="contact">
+        <a class="btn" href="https://t.me/SamooboronaKovrov" target="_blank" rel="noopener">Связаться в Telegram</a>
+      </div>
+    </section>
+
+    <!-- Как это работает -->
+    <section id="steps" class="steps" aria-labelledby="steps-title">
+      <h2 id="steps-title" class="steps__title">Как это работает</h2>
+      <div class="steps__grid">
+        <article class="step reveal">
+          <div class="step__icon">📲</div>
+          <h3>1. Установка</h3>
+          <p>Вы установили приложение из Google Play. Заявка создана автоматически.</p>
+        </article>
+        <article class="step reveal">
+          <div class="step__icon">⏳</div>
+          <h3>2. Обработка</h3>
+          <p>После нажатия кнопки «Получить» начинается автоматическая обработка заявки.</p>
+        </article>
+        <article class="step reveal">
+          <div class="step__icon">✅</div>
+          <h3>3. Генерация</h3>
+          <p>Доступ будет выдан в течение 24 часов. Дополнительных действий от вас не требуется.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Надёжность -->
+    <section id="trust" class="trust" aria-label="Почему это надёжно">
+      <article class="trust__item reveal">
+        <div class="trust__icon">📶</div>
+        <h3>Стабильность связи</h3>
+        <p>Ключ обеспечивает устойчивую работу звонков Telegram по всей России.</p>
+      </article>
+      <article class="trust__item reveal">
+        <div class="trust__icon">🛡️</div>
+        <h3>Приватность</h3>
+        <p>Мы не запрашиваем личных данных, не передаём информацию третьим лицам (весь процесс конфиденциален и анонимен).</p>
+      </article>
+      <article class="trust__item reveal">
+        <div class="trust__icon">⚡</div>
+        <h3>Автоматическая выдача</h3>
+        <p>Процесс полностью автоматизирован: вам не нужно ничего включать или настраивать.</p>
+      </article>
+    </section>
+
+    <!-- Скачать -->
+    <section id="download" class="download" aria-labelledby="download-title">
+      <h2 id="download-title" class="download__title">Скачать ещё раз</h2>
+      <div class="download__grid">
+        <a class="btn btn--store" id="btnPlay" href="https://play.google.com/store/apps" target="_blank" rel="noopener">Скачать в Google&nbsp;Play</a>
+        <a class="btn btn--ghost" id="btnApk" href="#" target="_blank" rel="noopener">Скачать APK (зеркало)</a>
+      </div>
+      <small class="download__hint" id="platformHint">Подсказка: на iOS Google Play недоступен. Откройте ссылку с Android‑устройства.</small>
+      <div class="quick">
+        <button class="quick__btn" id="copyTg" type="button">Скопировать ссылку Telegram</button>
+        <button class="quick__btn" id="copyWa" type="button">Скопировать WhatsApp</button>
+      </div>
+    </section>
+
+    <!-- Отзывы -->
+    <section id="reviews" class="reviews" aria-labelledby="reviews-title">
+      <h2 id="reviews-title" class="reviews__title">Отзывы</h2>
+      <div class="reviews__grid">
+        <a class="review reveal" href="https://t.me/nikita_example" target="_blank" rel="noopener">
+          <div class="review__avatar">N</div>
+          <div class="review__body">
+            <div class="review__name">@nikita_example</div>
+            <p>Звонки заработали сразу. Ничего не настраивал — просто подождал.</p>
+          </div>
+        </a>
+        <a class="review reveal" href="https://t.me/maria_support" target="_blank" rel="noopener">
+          <div class="review__avatar">M</div>
+          <div class="review__body">
+            <div class="review__name">@maria_support</div>
+            <p>Поддержка отвечает быстро. Связь стабильная, без обрывов.</p>
+          </div>
+        </a>
+        <a class="review reveal" href="https://t.me/sergey_calls" target="_blank" rel="noopener">
+          <div class="review__avatar">S</div>
+          <div class="review__body">
+            <div class="review__name">@sergey_calls</div>
+            <p>Установил приложение, меня перекинуло на сайт — через пару часов уже звонил.</p>
+          </div>
+        </a>
+        <a class="review reveal" href="https://t.me/alex_voice" target="_blank" rel="noopener">
+          <div class="review__avatar">A</div>
+          <div class="review__body">
+            <div class="review__name">@alex_voice</div>
+            <p>Связь стала заметно стабильнее. Порадовало, что всё автоматически.</p>
+          </div>
+        </a>
+        <a class="review reveal" href="https://t.me/olga_support" target="_blank" rel="noopener">
+          <div class="review__avatar">O</div>
+          <div class="review__body">
+            <div class="review__name">@olga_support</div>
+            <p>Ожидала сутки — теперь звонки без ограничений. Рекомендую.</p>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title" class="faq__title">Частые вопросы</h2>
+      <div class="faq__list">
+        <details class="faq__item reveal"><summary>Что произойдёт, когда таймер дойдёт до нуля?</summary><div>Мы отправим уведомление о готовности ключа.</div></details>
+        <details class="faq__item reveal"><summary>Нужно ли что‑то включать в приложении?</summary><div>Нет. Обработка проходит автоматически, дополнительных действий не требуется.</div></details>
+        <details class="faq__item reveal"><summary>Прошло 24 часа, уведомления нет — что делать?</summary><div>Напишите нам в Telegram — поможем ускорить проверку.</div></details>
+        <details class="faq__item reveal"><summary>Работает ли услуга по всей России?</summary><div>Да, ключ обеспечивает устойчивую работу звонков по всей стране.</div></details>
+        <details class="faq__item reveal"><summary>Какие данные вы собираете?</summary><div>Мы не запрашиваем личных данных. Процесс конфиденциален и анонимен.</div></details>
+        <details class="faq__item reveal"><summary>Можно ли отменить заявку?</summary><div>Да, просто свяжитесь с нами в Telegram, и мы отменим запрос.</div></details>
+      </div>
+    </section>
+
+    <!-- Поддержка -->
+    <section id="support" class="support" aria-labelledby="support-title">
+      <h2 id="support-title" class="support__title">Нужна помощь?</h2>
+      <p class="support__text">Если есть вопросы по статусу заявки — напишите нам.</p>
+      <p class="support__actions">
+        <a class="btn" href="https://t.me/SamooboronaKovrov" target="_blank" rel="noopener">Telegram</a>
+        <a class="btn btn--ghost" href="https://wa.me/79695270439" target="_blank" rel="noopener">WhatsApp</a>
+      </p>
+      <small class="hint">Обычно отвечаем в течение нескольких минут.</small>
+    </section>
+
+    <!-- Нижняя навигация -->
+    <nav class="bottom-nav" aria-label="Навигация внизу">
+      <a href="#steps">Как это работает</a>
+      <a href="#trust">Надёжность</a>
+      <a href="#download">Скачать</a>
+      <a href="#reviews">Отзывы</a>
+      <a href="#faq">FAQ</a>
+      <a href="#support">Поддержка</a>
+    </nav>
+  </main>
+
+  <!-- Футер -->
+  <footer class="footer" role="contentinfo">
+    <p>© 2025 Telegram Unlock. Все права защищены.</p>
+  </footer>
+
+  <!-- Плавающая кнопка чата -->
+  <a class="fab" href="https://t.me/SamooboronaKovrov" target="_blank" rel="noopener" aria-label="Открыть чат в Telegram">💬</a>
+
+  <script src="script.js"></script>
+</body>
+</html>
